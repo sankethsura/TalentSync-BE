@@ -1,0 +1,78 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RemotePreference {
+  REMOTE
+  HYBRID
+  ONSITE
+  OPEN
+}
+
+enum ProficiencyLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+  EXPERT
+}
+
+model User {
+  id              String            @id @default(cuid())
+  email           String            @unique
+  name            String?
+  googleId        String?           @unique
+  picture         String?
+  profileComplete Boolean           @default(false)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  profile         CandidateProfile?
+}
+
+model CandidateProfile {
+  id                  String              @id @default(cuid())
+  userId              String              @unique
+  user                User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  phone               String?
+  location            String?
+  yearsOfExperience   Int?
+  primaryJobTitle     String?
+  remotePreference    RemotePreference    @default(OPEN)
+  minExpectedSalary   Int?
+  dailyApplicationLimit Int?             @default(10)
+  resumeUrl           String?
+  resumeFileName      String?
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+  skills              Skill[]
+  preferredJobTitles  PreferredJobTitle[]
+  preferredLocations  PreferredLocation[]
+}
+
+model Skill {
+  id                String           @id @default(cuid())
+  profileId         String
+  profile           CandidateProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  name              String
+  proficiencyLevel  ProficiencyLevel @default(INTERMEDIATE)
+  yearsOfExperience Int?
+  createdAt         DateTime         @default(now())
+}
+
+model PreferredJobTitle {
+  id        String           @id @default(cuid())
+  profileId String
+  profile   CandidateProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  title     String
+}
+
+model PreferredLocation {
+  id        String           @id @default(cuid())
+  profileId String
+  profile   CandidateProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  location  String
+}
